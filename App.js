@@ -1,13 +1,14 @@
 import { useState } from "react";
 import "./App.css";
-import scLogo from "./sc-logo.png";
-
+//import scLogo from "./sc-logo.png";
+//npm install jspdf
 const usersData = [
   {
     name: "Shraddha",
     accounts: [
       { name: "Savings Acc.", number: "XXXX1234", type: "Savings", currency: "USD", balance: 5000, bankingSegment: "Personal Banking" },
       { name: "Checking Acc.", number: "XXXX5678", type: "Checking", currency: "USD", balance: 2300, bankingSegment: "Personal Banking" },
+      { name: "NRI Account", number: "XXXX9999", type: "NRI", currency: "INR", balance: 150000, bankingSegment: "NRI Banking" },
     ],
   },
   {
@@ -15,6 +16,14 @@ const usersData = [
     accounts: [
       { name: "Wealth Savings", number: "XXXX1111", type: "Savings", currency: "USD", balance: 75000, bankingSegment: "Priority Banking" },
       { name: "Wealth Investment", number: "XXXX3333", type: "Investment", currency: "USD", balance: 120000, bankingSegment: "Priority Banking" },
+      { name: "Business Account", number: "XXXX2222", type: "Business", currency: "GBP", balance: 50000, bankingSegment: "Business Banking" },
+    ],
+  },
+  {
+    name: "Amit",
+    accounts: [
+      { name: "Personal Savings", number: "XXXX4444", type: "Savings", currency: "EUR", balance: 9000, bankingSegment: "Personal Banking" },
+      { name: "Business Checking", number: "XXXX5555", type: "Checking", currency: "USD", balance: 12000, bankingSegment: "Business Banking" },
     ],
   },
 ];
@@ -25,6 +34,16 @@ const transactionsData = [
   { date: "2025-07-20", description: "Utility Bill Payment", debit: 150, credit: "-", balance: 2000 },
   { date: "2025-07-15", description: "Transfer from John", debit: "-", credit: 800, balance: 2150 },
   { date: "2025-07-10", description: "Online Shopping", debit: 120, credit: "-", balance: 1350 },
+  { date: "2025-06-30", description: "Interest Credit", debit: "-", credit: 50, balance: 1400 },
+  { date: "2025-06-25", description: "Mobile Recharge", debit: 20, credit: "-", balance: 1350 },
+  { date: "2025-06-20", description: "Transfer to Amit", debit: 500, credit: "-", balance: 850 },
+  { date: "2025-06-15", description: "Cheque Deposit", debit: "-", credit: 1000, balance: 1850 },
+  { date: "2025-06-10", description: "Dining", debit: 60, credit: "-", balance: 1790 },
+  { date: "2025-06-05", description: "Business Income", debit: "-", credit: 5000, balance: 6790 },
+  { date: "2025-05-30", description: "Travel Expense", debit: 300, credit: "-", balance: 6490 },
+  { date: "2025-05-25", description: "Gift Received", debit: "-", credit: 200, balance: 6690 },
+  { date: "2025-05-20", description: "Loan EMI", debit: 1000, credit: "-", balance: 5690 },
+  { date: "2025-05-15", description: "Transfer from Virat", debit: "-", credit: 1500, balance: 7190 },
 ];
 
 const exchangeRates = {
@@ -38,6 +57,8 @@ function App() {
   const [selectedAccount, setSelectedAccount] = useState(null);
   const [search, setSearch] = useState("");
   const [bankingType, setBankingType] = useState("Personal Banking");
+    const [showTxModal, setShowTxModal] = useState(false);
+    const [modalTx, setModalTx] = useState(null);
   const [currency, setCurrency] = useState({});
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -61,11 +82,26 @@ function App() {
     filteredTransactions().forEach(t => {
       content += `${t.date},${t.description},${t.debit},${t.credit},${t.balance}\n`;
     });
-    const blob = new Blob([content], { type: type === "pdf" ? "application/pdf" : "text/csv" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = type === "pdf" ? "statement.pdf" : "statement.csv";
-    link.click();
+    if (type === "pdf") {
+      // Use jsPDF to generate a real PDF
+      import("jspdf").then(jsPDFModule => {
+        const jsPDF = jsPDFModule.default;
+        const doc = new jsPDF();
+        doc.text("Date, Description, Debit, Credit, Balance", 10, 10);
+        let y = 20;
+        filteredTransactions().forEach(t => {
+          doc.text(`${t.date}, ${t.description}, ${t.debit}, ${t.credit}, ${t.balance}`, 10, y);
+          y += 10;
+        });
+        doc.save("statement.pdf");
+      });
+    } else {
+      const blob = new Blob([content], { type: "text/csv" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "statement.csv";
+      link.click();
+    }
   };
 
   const switchUser = (user) => {
@@ -82,8 +118,8 @@ function App() {
 
       <header className="header">
         <div className="header-left">
-          <img src={scLogo} alt="Standard Chartered" className="logo" />
-          <select value={bankingType} onChange={(e) => setBankingType(e.target.value)} className="banking-dropdown">
+          {/* <img src={scLogo} alt="Standard Chartered" className="logo" /> */}
+          <select value={bankingType} onChange={(e) => { setBankingType(e.target.value); setSelectedAccount(null); setShowTxModal(false); }} className="banking-dropdown">
             <option>Priority Banking</option>
             <option>Personal Banking</option>
             <option>NRI Banking</option>
@@ -179,6 +215,7 @@ function App() {
                   <th>Debit</th>
                   <th>Credit</th>
                   <th>Balance</th>
+                    <th>Details</th>
                 </tr>
               </thead>
               <tbody>
@@ -190,6 +227,15 @@ function App() {
                       <td>{t.debit !== "-" ? `$${t.debit}` : "-"}</td>
                       <td>{t.credit !== "-" ? `$${t.credit}` : "-"}</td>
                       <td>{`$${t.balance}`}</td>
+                        <td>
+                          <button
+                            style={{ background: "none", border: "none", cursor: "pointer" }}
+                            title="View Details"
+                            onClick={() => { setModalTx(t); setShowTxModal(true); }}
+                          >
+                            <span role="img" aria-label="eye">👁️</span>
+                          </button>
+                        </td>
                     </tr>
                   ))
                 ) : (
@@ -208,6 +254,37 @@ function App() {
           </p>
         )}
       </div>
+        {showTxModal && modalTx && (
+          <div style={{
+            position: "fixed",
+            top: 0,
+            left: 0,
+            width: "100vw",
+            height: "100vh",
+            background: "rgba(0,0,0,0.4)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999
+          }} onClick={() => setShowTxModal(false)}>
+            <div style={{
+              background: "#fff",
+              padding: "2rem",
+              borderRadius: "8px",
+              minWidth: "300px",
+              boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
+              position: "relative"
+            }} onClick={e => e.stopPropagation()}>
+              <h3 style={{marginTop:0}}>Transaction Details</h3>
+              <p><strong>Date:</strong> {modalTx.date}</p>
+              <p><strong>Description:</strong> {modalTx.description}</p>
+              <p><strong>Debit:</strong> {modalTx.debit !== "-" ? `$${modalTx.debit}` : "-"}</p>
+              <p><strong>Credit:</strong> {modalTx.credit !== "-" ? `$${modalTx.credit}` : "-"}</p>
+              <p><strong>Balance:</strong> {`$${modalTx.balance}`}</p>
+              <button style={{position:"absolute",top:10,right:10}} onClick={() => setShowTxModal(false)}>Close</button>
+            </div>
+          </div>
+        )}
     </div>
   );
 }
