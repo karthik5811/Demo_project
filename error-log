@@ -1,49 +1,47 @@
 package com.org.scb.service;
 
-
 import com.org.scb.model.Child;
 import com.org.scb.model.Parent;
 import com.org.scb.repo.ParentRepo;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
 
-
 @Service
 public class ParentService {
 
-    @Autowired
-    public final ParentRepo prepo;
+    private final ParentRepo prepo;
 
-
+    // Constructor injection (recommended in Spring)
     public ParentService(ParentRepo prepo) {
         this.prepo = prepo;
     }
 
-
-    public List<Parent> getAll(String name){
-        return (name!= null) ? prepo.findByNameContains(name) : prepo.findAll();
+    public List<Parent> getAll(String name) {
+        return (name != null) ? prepo.findByNameContains(name) : prepo.findAll();
     }
 
-    public  Parent getById(Long id) {
+    public Parent getById(Long id) {
         Optional<Parent> op = prepo.findById(id);
         if (op.isPresent()) {
             return op.get();
         } else {
-            throw new RuntimeException(" Parent not found " + id);
+            throw new RuntimeException("Parent not found " + id);
         }
     }
-    public Parent create(Parent p){
-        for( Child child : p.getChildren()){
-            child.setParent(p);
+
+    public Parent create(Parent p) {
+        // Ensure proper bidirectional mapping
+        if (p.getChildren() != null) {
+            for (Child child : p.getChildren()) {
+                child.setParent(p);
+            }
         }
         return prepo.save(p);
     }
 
-    public void delete(Long id){
+    public void delete(Long id) {
         getById(id); // ensures existence
         prepo.deleteById(id);
     }
