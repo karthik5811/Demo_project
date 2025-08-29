@@ -1,102 +1,40 @@
-package com.scb.Payment.Initiation.entity;
+package com.scb.Payment.Initiation.service;
 
-import jakarta.persistence.*;
+import com.scb.Payment.Initiation.entity.Employee;
+import com.scb.Payment.Initiation.exception.EmployeeNotFoundException;
+import com.scb.Payment.Initiation.repository.EmployeeRepository;
+import org.springframework.stereotype.Service;
 
-@Entity
-@Table(name = "employees")
-public class Employee {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "employee_id")
-    private Integer employeeId;
+import java.util.List;
 
-    @Column(name = "user_id",nullable = false)
-    private Integer userId;
+@Service
+public class EmployeeService {
 
-    @Column(name = "name",nullable = false,length = 100)
-    private String name;
+    private final EmployeeRepository employeeRepository;
 
-    @Column(name = "email",nullable = false,unique = true,length = 150)
-    private String email;
-
-    @Column(name = "acc_num",length = 50)
-    private String accNum;
-
-    @Column(name = "ifsc_code",length = 20)
-    private String ifscCode;
-
-    @Column(name = "salary",length = 50)
-    private String salary;
-
-
-    @Column(name = "currency",length = 50)
-    private Integer currency;
-
-
-    public Integer getEmployeeId() {
-        return employeeId;
+    public EmployeeService(EmployeeRepository employeeRepository) {
+        this.employeeRepository = employeeRepository;
     }
 
-    public Integer getUserId() {
-        return userId;
+    // Create / Update Employee
+    public Employee saveEmployee(Employee employee) {
+        return employeeRepository.save(employee);
     }
 
-    public String getAccNum() {
-        return accNum;
+    // Get Employee by ID
+    public Employee getEmployeeById(Integer id) {
+        return employeeRepository.findById(id)
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id " + id));
     }
 
-    public String getEmail() {
-        return email;
+    // Get All Employees
+    public List<Employee> getAllEmployees() {
+        return employeeRepository.findAll();
     }
 
-    public String getName() {
-        return name;
+    // Delete Employee
+    public void deleteEmployee(Integer id) {
+        Employee emp = getEmployeeById(id); // will throw exception if not found
+        employeeRepository.delete(emp);
     }
-
-    public void setAccNum(String accNum) {
-        this.accNum = accNum;
-    }
-
-    public String getIfscCode() {
-        return ifscCode;
-    }
-
-    public void setEmployeeId(Integer employeeId) {
-        this.employeeId = employeeId;
-    }
-
-    public Integer getCurrency() {
-        return currency;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getSalary() {
-        return salary;
-    }
-
-    public void setIfscCode(String ifscCode) {
-        this.ifscCode = ifscCode;
-    }
-
-    public void setCurrency(Integer currency) {
-        this.currency = currency;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setSalary(String salary) {
-        this.salary = salary;
-    }
-
-    public void setUserId(Integer userId) {
-        this.userId = userId;
-    }
-
-
 }
-
