@@ -1,99 +1,102 @@
-package com.example.payments.transaction;
+package com.scb.Payment.Initiation.entity;
 
 import jakarta.persistence.*;
-import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 
 @Entity
-@Table(
-    name = "transactions",
-    indexes = {
-        @Index(name = "idx_transactions_employee", columnList = "employee_id"),
-        @Index(name = "idx_transactions_status", columnList = "status"),
-        @Index(name = "idx_transactions_date", columnList = "date")
-    }
-)
-public class Transaction {
-
+@Table(name = "employees")
+public class Employee {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "transaction_id")
-    private Long id;
+    @Column(name = "employee_id")
+    private Integer employeeId;
 
-    @Column(name = "batch_id")
-    private Long batchId;
+    @Column(name = "user_id",nullable = false)
+    private Integer userId;
 
-    // FK to employees.employee_id (map to entity later if needed)
-    @Column(name = "employee_id", nullable = false)
-    private Long employeeId;
+    @Column(name = "name",nullable = false,length = 100)
+    private String name;
 
-    @Column(name = "reference_no", nullable = false, unique = true, length = 100)
-    private String referenceNo;
+    @Column(name = "email",nullable = false,unique = true,length = 150)
+    private String email;
 
-    @Column(name = "beneficiary", nullable = false, length = 200)
-    private String beneficiary;
+    @Column(name = "acc_num",length = 50)
+    private String accNum;
 
-    @Column(name = "company_name", length = 200)
-    private String companyName;
+    @Column(name = "ifsc_code",length = 20)
+    private String ifscCode;
 
-    @Column(name = "date", nullable = false)
-    private OffsetDateTime date = OffsetDateTime.now();
+    @Column(name = "salary",length = 50)
+    private String salary;
 
-    @Column(name = "amount", nullable = false, precision = 18, scale = 2)
-    private BigDecimal amount;
 
-    @Column(name = "status", nullable = false, length = 50)
-    private String status = "PENDING"; // PENDING/SUCCESS/FAILED etc.
+    @Column(name = "currency",length = 50)
+    private Integer currency;
 
-    @Column(name = "payment_method", nullable = false, length = 50)
-    private String paymentMethod;      // BANK_TRANSFER, WALLET, etc.
 
-    @Column(name = "payee_bank_branch", length = 200)
-    private String payeeBankBranch;
-
-    @Column(name = "payee_bank_address", length = 300)
-    private String payeeBankAddress;
-
-    @PrePersist
-    void prePersist() {
-        if (date == null) date = OffsetDateTime.now();
+    public Integer getEmployeeId() {
+        return employeeId;
     }
 
-    // Getters and setters
+    public Integer getUserId() {
+        return userId;
+    }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getAccNum() {
+        return accNum;
+    }
 
-    public Long getBatchId() { return batchId; }
-    public void setBatchId(Long batchId) { this.batchId = batchId; }
+    public String getEmail() {
+        return email;
+    }
 
-    public Long getEmployeeId() { return employeeId; }
-    public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
+    public String getName() {
+        return name;
+    }
 
-    public String getReferenceNo() { return referenceNo; }
-    public void setReferenceNo(String referenceNo) { this.referenceNo = referenceNo; }
+    public void setAccNum(String accNum) {
+        this.accNum = accNum;
+    }
 
-    public String getBeneficiary() { return beneficiary; }
-    public void setBeneficiary(String beneficiary) { this.beneficiary = beneficiary; }
+    public String getIfscCode() {
+        return ifscCode;
+    }
 
-    public String getCompanyName() { return companyName; }
-    public void setCompanyName(String companyName) { this.companyName = companyName; }
+    public void setEmployeeId(Integer employeeId) {
+        this.employeeId = employeeId;
+    }
 
-    public OffsetDateTime getDate() { return date; }
-    public void setDate(OffsetDateTime date) { this.date = date; }
+    public Integer getCurrency() {
+        return currency;
+    }
 
-    public BigDecimal getAmount() { return amount; }
-    public void setAmount(BigDecimal amount) { this.amount = amount; }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-    public String getStatus() { return status; }
-    public void setStatus(String status) { this.status = status; }
+    public String getSalary() {
+        return salary;
+    }
 
-    public String getPaymentMethod() { return paymentMethod; }
-    public void setPaymentMethod(String paymentMethod) { this.paymentMethod = paymentMethod; }
+    public void setIfscCode(String ifscCode) {
+        this.ifscCode = ifscCode;
+    }
 
-    public String getPayeeBankBranch() { return payeeBankBranch; }
-    public void setPayeeBankBranch(String payeeBankBranch) { this.payeeBankBranch = payeeBankBranch; }
+    public void setCurrency(Integer currency) {
+        this.currency = currency;
+    }
 
-    public String getPayeeBankAddress() { return payeeBankAddress; }
-    public void setPayeeBankAddress(String payeeBankAddress) { this.payeeBankAddress = payeeBankAddress; }
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setSalary(String salary) {
+        this.salary = salary;
+    }
+
+    public void setUserId(Integer userId) {
+        this.userId = userId;
+    }
+
+
 }
+
