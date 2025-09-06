@@ -1,92 +1,320 @@
+package com.scb.Payment.Initiation.controller;
+
+import com.scb.Payment.Initiation.entity.Transactions;
+import com.scb.Payment.Initiation.service.TransactionService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/transactions")
+public class TransactionController {
+
+    private final TransactionService transactionService;
+
+    public TransactionController(TransactionService transactionService) {
+        this.transactionService = transactionService;
+    }
+
+    @GetMapping
+    public List<Transactions> getAllTransactions() {
+        return transactionService.getAllTransactions();
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Transactions> getTransactionById(@PathVariable Integer id) {
+        Transactions transaction = transactionService.getTransactionById(id);
+        if (transaction == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(transaction);
+    }
+
+    @PostMapping
+    public Transactions createTransaction(@RequestBody Transactions transaction) {
+        return transactionService.createTransaction(transaction);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Transactions> updateTransaction(@PathVariable Integer id, @RequestBody Transactions transaction) {
+        Transactions updated = transactionService.updateTransaction(id, transaction);
+        if (updated == null) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(updated);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTransaction(@PathVariable Integer id) {
+        transactionService.deleteTransaction(id);
+        return ResponseEntity.noContent().build();
+    }
+}  
+/* Transaction controller*/
+
 package com.scb.Payment.Initiation.entity;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
+import jakarta.persistence.Id;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Column;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
-public class Approver {
+@Table(name = "transactions")
+public class Transactions {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long approvalId;
+    @Column(name = "transaction_id")
+    private Integer transactionId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "approver_id", nullable = false)
-    private User approver;
+    @Column(name ="debit_account")
+    private String debitAccount;
 
-    @ManyToOne
-    @JoinColumn(name = "batch_id")
-    private Batch batch;  // ✅ Keep Batch (singular entity)
+    @Column(name ="account_no")
+    private String accountNo;
 
-    private Integer approverLevel;
+    @Column(name ="currency")
+    private String currency;
 
-    private String action = "PENDING";
+    @Column(name = "reference_no")
+    private Integer referenceNo;
 
-    private String comments;
+    private String beneficiary;
 
-    // Default constructor
-    public Approver() {}
+    @Column(name = "company_name")
+    private String companyName;
 
-    // Constructor with batch
-    public Approver(Batch batch) {
-        this.batch = batch;
+    @Column (name ="value_date")
+    private LocalDate valueDate;
+
+
+
+    @Column(name="amount")
+    private String amount;
+
+    private String status;
+
+    @Column(name = "payment_method")
+    private String paymentMethod;
+
+    @Column (name="payeeName")
+    private String payeeName;
+
+    @Column(name ="payee_bank")
+    private String payeeBank;
+
+    @Column(name = "payee_bank_branch")
+    private String payeeBankBranch;
+
+    @Column(name = "payee_bank_address")
+    private String payeeBankAddress;
+
+    @Column(name = "batch_id")
+    private Integer batchId;
+
+    // --- Default constructor ---
+    public Transactions() {}
+
+    public Integer getTransactionId() {
+        return transactionId;
     }
 
-    // Full constructor
-    public Approver(Long approvalId, User approver, Batch batch, Integer approverLevel, String action, String comments) {
-        this.approvalId = approvalId;
-        this.approver = approver;
-        this.batch = batch;
-        this.approverLevel = approverLevel;
-        this.action = action;
-        this.comments = comments;
+    public String getDebitAccount() {
+        return debitAccount;
     }
 
-    // Getters and Setters
-    public Long getApprovalId() {
-        return approvalId;
+    public String getAccountNo() {
+        return accountNo;
     }
 
-    public void setApprovalId(Long approvalId) {
-        this.approvalId = approvalId;
+    public String getCurrency() {
+        return currency;
     }
 
-    public User getApprover() {
-        return approver;
+    public Integer getReferenceNo() {
+        return referenceNo;
     }
 
-    public void setApprover(User approver) {
-        this.approver = approver;
+    public String getBeneficiary() {
+        return beneficiary;
     }
 
-    public Batch getBatch() {
-        return batch;
+    public String getCompanyName() {
+        return companyName;
     }
 
-    public void setBatch(Batch batch) {
-        this.batch = batch;
+    public LocalDate getValueDate() {
+        return valueDate;
     }
 
-    public Integer getApproverLevel() {
-        return approverLevel;
+    public String getAmount() {
+        return amount;
     }
 
-    public void setApproverLevel(Integer approverLevel) {
-        this.approverLevel = approverLevel;
+    public String getStatus() {
+        return status;
     }
 
-    public String getAction() {
-        return action;
+    public String getPaymentMethod() {
+        return paymentMethod;
     }
 
-    public void setAction(String action) {
-        this.action = action;
+    public String getPayeeName() {
+        return payeeName;
     }
 
-    public String getComments() {
-        return comments;
+    public String getPayeeBank() {
+        return payeeBank;
     }
 
-    public void setComments(String comments) {
-        this.comments = comments;
+    public String getPayeeBankBranch() {
+        return payeeBankBranch;
+    }
+
+    public String getPayeeBankAddress() {
+        return payeeBankAddress;
+    }
+
+    public Integer getBatchId() {
+        return batchId;
+    }
+
+    public void setTransactionId(Integer transactionId) {
+        this.transactionId = transactionId;
+    }
+
+    public void setDebitAccount(String debitAccount) {
+        this.debitAccount = debitAccount;
+    }
+
+    public void setAccountNo(String accountNo) {
+        this.accountNo = accountNo;
+    }
+
+    public void setCurrency(String currency) {
+        this.currency = currency;
+    }
+
+    public void setReferenceNo(Integer referenceNo) {
+        this.referenceNo = referenceNo;
+    }
+
+    public void setBeneficiary(String beneficiary) {
+        this.beneficiary = beneficiary;
+    }
+
+    public void setCompanyName(String companyName) {
+        this.companyName = companyName;
+    }
+
+    public void setValueDate(LocalDate valueDate) {
+        this.valueDate = valueDate;
+    }
+
+    public void setAmount(String amount) {
+        this.amount = amount;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public void setPayeeName(String payeeName) {
+        this.payeeName = payeeName;
+    }
+
+    public void setPayeeBank(String payeeBank) {
+        this.payeeBank = payeeBank;
+    }
+
+    public void setPayeeBankBranch(String payeeBankBranch) {
+        this.payeeBankBranch = payeeBankBranch;
+    }
+
+    public void setPayeeBankAddress(String payeeBankAddress) {
+        this.payeeBankAddress = payeeBankAddress;
+    }
+
+    public void setBatchId(Integer batchId) {
+        this.batchId = batchId;
     }
 }
+/*Transaction entity */
+package com.scb.Payment.Initiation.repository;
+
+import com.scb.Payment.Initiation.entity.Transactions;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface TransactionRepo extends JpaRepository<Transactions, Integer> {
+    // You can also add custom queries if needed, e.g.:
+    // List<Transaction> findByStatus(String status);
+}
+/*transaction repo*/
+
+package com.scb.Payment.Initiation.service;
+
+import com.scb.Payment.Initiation.entity.Transactions;
+import com.scb.Payment.Initiation.repository.TransactionRepo;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class TransactionService {
+
+    private final TransactionRepo  transactionRepo;
+
+    public TransactionService(TransactionRepo transactionRepo) {
+        this.transactionRepo = transactionRepo;
+    }
+
+    public List<Transactions> getAllTransactions() {
+        return transactionRepo.findAll();
+    }
+
+    public Transactions getTransactionById(Integer id) {
+        return transactionRepo.findById(id).orElse(null);
+    }
+
+    public Transactions createTransaction(Transactions transaction) {
+        return transactionRepo.save(transaction);
+    }
+
+    public Transactions updateTransaction(Integer id, Transactions updatedTransaction) {
+        return transactionRepo.findById(id)
+                .map(transaction -> {
+                    transaction.setReferenceNo(updatedTransaction.getReferenceNo());
+                    transaction.setBeneficiary(updatedTransaction.getBeneficiary());
+                    transaction.setCompanyName(updatedTransaction.getCompanyName());
+                    transaction.setValueDate(updatedTransaction.getValueDate());
+                    transaction.setAmount(updatedTransaction.getAmount());
+                    transaction.setStatus(updatedTransaction.getStatus());
+                    transaction.setPaymentMethod(updatedTransaction.getPaymentMethod());
+                    transaction.setPayeeBankBranch(updatedTransaction.getPayeeBankBranch());
+                    transaction.setPayeeBankAddress(updatedTransaction.getPayeeBankAddress());
+                    transaction.setBatchId(updatedTransaction.getBatchId());
+                    return transactionRepo.save(transaction);
+                })
+                .orElse(null);
+    }
+
+    public void deleteTransaction(Integer id) {
+        transactionRepo.deleteById(id);
+    }
+}
+/*transaction service
+*?
