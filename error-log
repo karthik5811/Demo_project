@@ -1,19 +1,82 @@
-{
-  "debitAccount": "1234567890",
-  "accountNo": "9876543210",
-  "currency": "USD",
-  "referenceNo": 1001,
-  "beneficiary": "John Doe",
-  "companyName": "ABC Corp",
-  "valueDate": "2025-09-07",
-  "amount": "1500.00",
-  "status": "Completed",
-  "paymentMethod": "Wire Transfer",
-  "payeeName": "Jane Smith",
-  "payeeBank": "Bank of America",
-  "payeeBankBranch": "New York Branch",
-  "payeeBankAddress": "123 Main St, New York, NY",
-  "batchId": 2001
+// TransactionTable.js - Fetches transactions from backend only when an account is selected.
+
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+function TransactionTable({
+  selectedAccount,
+  fromDate,
+  toDate,
+  setFromDate,
+  setToDate,
+  handleDownload,
+  setModalTx,
+  setShowTxModal,
+  onStatementOverMail
+}) {
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [txSearch, setTxSearch] = useState("");
+  const [downloadType, setDownloadType] = useState("pdf");
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageInput, setPageInput] = useState("");
+  const PAGE_SIZE = 10;
+
+  // Fetch transactions only when selectedAccount changes (i.e., when user clicks "View Transactions")
+  useEffect(() => {
+    if (!selectedAccount) {
+      setTransactions([]);
+      return;
+    }
+    setLoading(true);
+    axios.get("/api/transactions")
+      .then(res => setTransactions(res.data))
+      .catch(() => setTransactions([]))
+      .finally(() => setLoading(false));
+  }, [selectedAccount]);
+
+  // ...rest of your code remains unchanged...
+  // Filter by search and date range
+  const visibleTransactions = transactions
+    .filter(t => {
+      const txDate = t.valueDate || t.date;
+      if (fromDate && txDate < fromDate) return false;
+      if (toDate && txDate > toDate) return false;
+      const desc = (t.description || t.beneficiary || t.companyName || "").toLowerCase();
+      return desc.includes(txSearch.toLowerCase());
+    });
+
+  const totalPages = Math.max(1, Math.ceil(visibleTransactions.length / PAGE_SIZE));
+  const page = Math.min(currentPage, totalPages);
+  const startIndex = (page - 1) * PAGE_SIZE;
+  const pagedTransactions = visibleTransactions.slice(startIndex, startIndex + PAGE_SIZE);
+
+  const goToPage = () => {
+    if (!pageInput) return;
+    const num = parseInt(pageInput, 10);
+    if (!isNaN(num)) {
+      const clamped = Math.min(Math.max(num, 1), totalPages);
+      setCurrentPage(clamped);
+    }
+    setPageInput("");
+  };
+
+  return (
+    <div className="transactions">
+      <h2>Transactions</h2>
+      {loading ? (
+        <p>Loading...</p>
+      ) : selectedAccount ? (
+        <>
+          {/* ...rest of your table and UI code... */}
+        </>
+      ) : (
+        <p style={{ color: "gray", fontStyle: "italic" }}>
+          Select an account to view transactions.
+        </p>
+      )}
+    </div>
+  );
 }
 
-Internal Server Error: Content-Type 'text/plain;charset=UTF-8' is not supported
+export default TransactionTable;
