@@ -15,3 +15,5 @@
   "payeeBankAddress": "123 Main St, New York, NY",
   "batchId": 2001
 }
+
+Internal Server Error: Content-Type 'text/plain;charset=UTF-8' is not supported
