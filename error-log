@@ -1,6 +1,5 @@
-export const handleDownload = (type, filteredTransactions) => {
-  // Prepare table data using backend fields
-  const rows = filteredTransactions().map(t => [
+export const handleDownload = (type, filteredTransactions = []) => {
+  const rows = filteredTransactions.map(t => [
     t.valueDate || "",
     t.payeeName || t.beneficiary || t.companyName || "",
     t.amount || "",
@@ -23,7 +22,6 @@ export const handleDownload = (type, filteredTransactions) => {
       });
     });
   } else {
-    // CSV logic
     let content = "Date,Payee Name,Amount,Credit,Status\n";
     rows.forEach(row => {
       content += row.join(",") + "\n";
