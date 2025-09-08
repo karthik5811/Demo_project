@@ -1,27 +1,33 @@
 export const handleDownload = (type, filteredTransactions) => {
-  // Use backend field names
-  let content = "Date,Payee Name,Amount,Credit,Status\n";
-  filteredTransactions().forEach(t => {
-    content += `${t.valueDate || ""},${t.payeeName || ""},${t.amount || ""},${t.credit || ""},${t.status || ""}\n`;
-  });
+  // Prepare table data using backend fields
+  const rows = filteredTransactions().map(t => [
+    t.valueDate || "",
+    t.payeeName || t.beneficiary || t.companyName || "",
+    t.amount || "",
+    t.credit || "",
+    t.status || ""
+  ]);
 
   if (type === "pdf") {
     import("jspdf").then(jsPDFModule => {
-      const jsPDF = jsPDFModule.default;
-      const doc = new jsPDF();
-      doc.text("Date, Payee Name, Amount, Credit, Status", 10, 10);
-      let y = 20;
-      filteredTransactions().forEach(t => {
-        doc.text(
-          `${t.valueDate || ""}, ${t.payeeName || ""}, ${t.amount || ""}, ${t.credit || ""}, ${t.status || ""}`,
-          10,
-          y
-        );
-        y += 10;
+      import("jspdf-autotable").then(autoTableModule => {
+        const jsPDF = jsPDFModule.default;
+        const doc = new jsPDF();
+        doc.text("Transaction Statement", 14, 14);
+        autoTableModule.default(doc, {
+          head: [["Date", "Payee Name", "Amount", "Credit", "Status"]],
+          body: rows,
+          startY: 20
+        });
+        doc.save("statement.pdf");
       });
-      doc.save("statement.pdf");
     });
   } else {
+    // CSV logic
+    let content = "Date,Payee Name,Amount,Credit,Status\n";
+    rows.forEach(row => {
+      content += row.join(",") + "\n";
+    });
     const blob = new Blob([content], { type: "text/csv" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
