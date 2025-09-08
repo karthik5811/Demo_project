@@ -1,74 +1,26 @@
-function AccountTable({
-  filteredAccounts,
-  exchangeRates,
-  currency,
-  setCurrency,
-  setSelectedAccount,
-  onAddAccountClick
-}) {
-  function maskAccountNumber(number) {
-    if (!number) return "";
-    // show only last 4 digits
-    return "XXXX XXXX " + number.slice(-4);
+export const handleDownload = (type, filteredTransactions) => {
+  let content = "Date,Description,Debit,Credit,Balance\n";
+  filteredTransactions().forEach(t => {
+    content += `${t.date},${t.description},${t.debit},${t.credit},${t.balance}\n`;
+  });
+
+  if (type === "pdf") {
+    import("jspdf").then(jsPDFModule => {
+      const jsPDF = jsPDFModule.default;
+      const doc = new jsPDF();
+      doc.text("Date, Description, Debit, Credit, Balance", 10, 10);
+      let y = 20;
+      filteredTransactions().forEach(t => {
+        doc.text(`${t.valueDate}, ${t.payeeName}, ${t.amount}, ${t.credit}, ${t.status}`, 10, y);
+        y += 10;
+      });
+      doc.save("statement.pdf");
+    });
+  } else {
+    const blob = new Blob([content], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "statement.csv";
+    link.click();
   }
-  return (
-    <div className="account-overview">
-      <h2>Account Position</h2>
-      <button onClick={onAddAccountClick}>+ Add Bank Account</button>
-      <table>
-        <thead>
-          <tr>
-            <th>Account Name</th>
-            <th>Account No.</th>
-            <th>Type</th>
-            <th>Currency</th>
-            <th>Balance</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredAccounts.map((acc, index) => (
-            <tr key={index}>
-              <td>{acc.bank || acc.name || "-"}</td>
-              <td>{maskAccountNumber(acc.accountNo || acc.number)}</td>
-              <td>{acc.branch || acc.type || "-"}</td>
-              <td>
-                <select
-                  value={currency[acc.accountNo || acc.number] || acc.currency}
-                  onChange={(e) =>
-                    setCurrency({ ...currency, [acc.accountNo || acc.number]: e.target.value })
-                  }
-                >
-                  {Object.keys(exchangeRates).map((cur) => (
-                    <option key={cur}>{cur}</option>
-                  ))}
-                </select>
-              </td>
-              <td>
-                {exchangeRates[currency[acc.accountNo || acc.number] || acc.currency].symbol}
-                {(
-                  acc.balance *
-                  exchangeRates[currency[acc.accountNo || acc.number] || acc.currency].rate
-                ).toLocaleString()}
-              </td>
-              <td
-                style={{
-                  color: acc.status === "Active" ? "green" : "red",
-                  fontWeight: "bold"
-                }}
-              >
-                {acc.status || "Active"}
-              </td>
-              <td>
-                <button onClick={() => setSelectedAccount(acc)}>
-                  View Transactions
-                </button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
+};
