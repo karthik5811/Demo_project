@@ -1,17 +1,22 @@
 export const handleDownload = (type, filteredTransactions) => {
-  let content = "Date,Description,Debit,Credit,Balance\n";
+  // Use backend field names
+  let content = "Date,Payee Name,Amount,Credit,Status\n";
   filteredTransactions().forEach(t => {
-    content += `${t.date},${t.description},${t.debit},${t.credit},${t.balance}\n`;
+    content += `${t.valueDate || ""},${t.payeeName || ""},${t.amount || ""},${t.credit || ""},${t.status || ""}\n`;
   });
 
   if (type === "pdf") {
     import("jspdf").then(jsPDFModule => {
       const jsPDF = jsPDFModule.default;
       const doc = new jsPDF();
-      doc.text("Date, Description, Debit, Credit, Balance", 10, 10);
+      doc.text("Date, Payee Name, Amount, Credit, Status", 10, 10);
       let y = 20;
       filteredTransactions().forEach(t => {
-        doc.text(`${t.valueDate}, ${t.payeeName}, ${t.amount}, ${t.credit}, ${t.status}`, 10, y);
+        doc.text(
+          `${t.valueDate || ""}, ${t.payeeName || ""}, ${t.amount || ""}, ${t.credit || ""}, ${t.status || ""}`,
+          10,
+          y
+        );
         y += 10;
       });
       doc.save("statement.pdf");
