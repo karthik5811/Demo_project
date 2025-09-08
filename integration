@@ -1,38 +1,109 @@
-// useTransactions.js - Custom hook to fetch transactions from backend using Axios and filter by date.
+import "./Styles2/Statement.css";
+import Headerrr from "./Components/Headerrr";
+import AccountTable from "./Components/AccountTable";
+import TransactionTable from "./Components/TransactionTable";
+import StatementOverMail from "./Components/StatementOverMail";
+import TransactionModal from "./Components/TransactionModal";
+import AddAccountModal from "./Components/AddAccountModal";
 
-import { useState, useEffect } from "react";
-import axios from "axios";
+import { usersData, exchangeRates } from "./Components/data";
+import { handleDownload } from "./utils/downloadUtils";
 
-export default function useTransactions() {
-  const [fromDate, setFromDate] = useState("");
-  const [toDate, setToDate] = useState("");
-  const [transactions, setTransactions] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  // Fetch transactions from backend
-  useEffect(() => {
-    setLoading(true);
-    axios.get("http://localhost:8080/api/transactions") // ✅ added http://
-      .then(res => setTransactions(res.data))
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  // Filter transactions by date range
-  const filteredTransactions = () => {
-    return transactions.filter(t => {
-      const txDate = new Date(t.valueDate || t.date);
-      const from = fromDate ? new Date(fromDate) : null;
-      const to = toDate ? new Date(toDate) : null;
-      return (!from || txDate >= from) && (!to || txDate <= to);
-    });
-  };
-
-  return {
+function AppContent({ appState }) {
+  const {
+    selectedAccount, setSelectedAccount,
+    search, setSearch,
+    bankingType, setBankingType,
+    showTxModal, setShowTxModal,
+    modalTx, setModalTx,
+    currency, setCurrency,
+    currentUser, setCurrentUser,
+    switchUser,
     fromDate, toDate, setFromDate, setToDate,
-    filteredTransactions,
-    loading,
-    error
+    filteredTransactions, filteredAccounts,
+
+    showAddModal, setShowAddModal,
+    showStatementMailPage, setShowStatementMailPage,
+    statementMailContext, setStatementMailContext,
+  } = appState;
+
+  const handleAddAccount = (newAcc) => {
+    setCurrentUser({
+      ...currentUser,
+      accounts: [...currentUser.accounts, newAcc],
+    });
+    setShowAddModal(false);
   };
+
+  return (
+    <div className="app">
+      <Headerrr
+        bankingType={bankingType}
+        setBankingType={setBankingType}
+        search={search}
+        setSearch={setSearch}
+        currentUser={currentUser}
+        usersData={usersData}
+        switchUser={switchUser}
+        setSelectedAccount={setSelectedAccount}
+        setShowTxModal={setShowTxModal}
+      />
+
+      <AccountTable
+        filteredAccounts={filteredAccounts}
+        exchangeRates={exchangeRates}
+        currency={currency}
+        setCurrency={setCurrency}
+        setSelectedAccount={setSelectedAccount}
+        onAddAccountClick={() => setShowAddModal(true)} 
+      />
+
+      {showStatementMailPage ? (
+        <StatementOverMail
+          ctx={statementMailContext}
+          onBack={() => setShowStatementMailPage(false)}
+          onSubmit={(payload) => { 
+            console.log('Statement request', payload); 
+            alert('Statement request submitted'); 
+            setShowStatementMailPage(false); 
+          }}
+        />
+      ) : (
+        <TransactionTable
+          selectedAccount={selectedAccount}
+          fromDate={fromDate}
+          toDate={toDate}
+          setFromDate={setFromDate}
+          setToDate={setToDate}
+          transactions={filteredTransactions()}   // ✅ pass filtered list
+          handleDownload={(type) => handleDownload(type, filteredTransactions())} // ✅ fix
+          setModalTx={setModalTx}
+          setShowTxModal={setShowTxModal}
+          onStatementOverMail={() => {
+            if (!selectedAccount) return;
+            setStatementMailContext({
+              account: selectedAccount,
+              fromDate,
+              toDate,
+              email: currentUser?.email || ''
+            });
+            setShowStatementMailPage(true);
+          }}
+        />
+      )}
+
+      {showTxModal && modalTx && (
+        <TransactionModal modalTx={modalTx} setShowTxModal={setShowTxModal} />
+      )}
+
+      {showAddModal && (
+        <AddAccountModal
+          onAddAccount={handleAddAccount}
+          onClose={() => setShowAddModal(false)}
+        />
+      )}
+    </div>
+  );
 }
+
+export default AppContent;
