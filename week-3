@@ -1,109 +1,72 @@
-//10 table
-public class TableOfTen {
-    public static void main(String[] args) {
-        int number = 10; // table of 10
-        for (int i = 1; i <= 10; i++) {
-            System.out.println(number + " x " + i + " = " + (number * i));
-        }
-    }
-}
 
-//Fibanoci of first 10 num
+import Headerrr from "./Components/Headerrr";
 
-public class FibonacciSeries {
-    public static void main(String[] args) {
-        int n = 10; // number of terms
-        int first = 0, second = 1;
+return (
+  <div className="app">
+    {/* ✅ Add Header */}
+    <Headerrr
+      search={search}
+      setSearch={setSearch}
+      currentUser={currentUser}
+      usersData={[currentUser]}  // or full usersData if you maintain multiple users
+      switchUser={setCurrentUser}
+      selectedAccount={selectedAccount}  // ✅ pass selected account for balance fetch
+    />
 
-        System.out.print("Fibonacci Series of " + n + " numbers: ");
+    {/* Account Table */}
+    <AccountTable
+      filteredAccounts={filteredAccounts}
+      exchangeRates={exchangeRates}
+      currency={currency}
+      setCurrency={setCurrency}
+      setSelectedAccount={setSelectedAccount}
+      onAddAccountClick={() => setShowAddModal(true)}
+    />
+    
+    {/* Statement over Mail OR Transactions */}
+    {showStatementMailPage ? (
+      <StatementOverMail
+        ctx={statementMailContext}
+        onBack={() => setShowStatementMailPage(false)}
+        onSubmit={(payload) => { 
+          console.log('Statement request', payload); 
+          alert('Statement request submitted'); 
+          setShowStatementMailPage(false); 
+        }}
+      />
+    ) : (
+      <TransactionTable
+        selectedAccount={selectedAccount}
+        fromDate={fromDate}
+        toDate={toDate}
+        setFromDate={setFromDate}
+        setToDate={setToDate}
+        filteredTransactions={filteredTransactions}
+        handleDownload={(type) => handleDownload(type, filteredTransactions)}
+        setModalTx={setModalTx}
+        setShowTxModal={setShowTxModal}
+        onStatementOverMail={() => {
+          if (!selectedAccount) return;
+          setStatementMailContext({
+            account: selectedAccount,
+            fromDate,
+            toDate,
+            email: currentUser?.email || ''
+          });
+          setShowStatementMailPage(true);
+        }}
+      />
+    )}
 
-        for (int i = 1; i <= n; i++) {
-            System.out.print(first + " ");
-            int next = first + second;
-            first = second;
-            second = next;
-        }
-    }
-}
+    {showTxModal && modalTx && (
+      <TransactionModal modalTx={modalTx} setShowTxModal={setShowTxModal} />
+    )}
 
-
-// Even or odd
-
-import java.util.Scanner;
-
-public class EvenOddCheck {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-
-        System.out.print("Enter a number: ");
-        int num = sc.nextInt();
-
-        if (num % 2 == 0) {
-            System.out.println(num + " is Even.");
-        } else {
-            System.out.println(num + " is Odd.");
-        }
-
-        sc.close();
-    }
-}
-//Largest of 2 num
-
-import java.util.Scanner;
-
-public class LargestOfTwo {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-
-        System.out.print("Enter first number: ");
-        int num1 = sc.nextInt();
-
-        System.out.print("Enter second number: ");
-        int num2 = sc.nextInt();
-
-        if (num1 > num2) {
-            System.out.println(num1 + " is larger.");
-        } else if (num2 > num1) {
-            System.out.println(num2 + " is larger.");
-        } else {
-            System.out.println("Both numbers are equal.");
-        }
-
-        sc.close();
-    }
-}
-// sorted array
-
-import java.util.Arrays;
-
-public class SortArray {
-    public static void main(String[] args) {
-        // create an array
-        int[] numbers = {5, 2, 9, 1, 7, 3};
-
-        // sort the array
-        Arrays.sort(numbers);
-
-        // display sorted array
-        System.out.println("Sorted Array:");
-        for (int num : numbers) {
-            System.out.print(num + " ");
-        }
-    }
-}
-//Array Reverse Order
-
-public class ReverseArray {
-    public static void main(String[] args) {
-        // create an array
-        int[] numbers = {10, 20, 30, 40, 50};
-
-        System.out.println("Array in reverse order:");
-
-        // loop from last index to first
-        for (int i = numbers.length - 1; i >= 0; i--) {
-            System.out.print(numbers[i] + " ");
-        }
-    }
-}
-
+    {showAddModal && (
+      <AddAccountModal
+        onAddAccount={handleAddAccount}
+        onClose={() => setShowAddModal(false)}
+      />
+    )}
+  </div>
+);
