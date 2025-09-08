@@ -1,20 +1,43 @@
-import useAccounts from "../hooks/useAccounts";
-import AccountTable from "./AccountTable";
+export const handleDownload = (type, filteredTransactions) => {
+  // Handle both function and array cases
+  const txns = typeof filteredTransactions === "function"
+    ? filteredTransactions()     // if function, call it
+    : filteredTransactions || []; // else assume array or fallback to []
 
-// In your parent component (e.g., AppContent.js or wherever you render AccountTable):
-const { accounts, loading, error } = useAccounts();
+  console.log("Transactions inside download:", txns);
 
-return (
-  <>
-    {loading && <p>Loading accounts...</p>}
-    {error && <p style={{ color: "red" }}>{error}</p>}
-    <AccountTable
-      filteredAccounts={accounts}
-      exchangeRates={exchangeRates}
-      currency={currency}
-      setCurrency={setCurrency}
-      setSelectedAccount={setSelectedAccount}
-      onAddAccountClick={onAddAccountClick}
-    />
-  </>
-);
+  const rows = txns.map(t => [
+    t.valueDate || "",
+    t.payeeName || t.beneficiary || t.companyName || "",
+    t.amount || "",
+    t.credit || "",
+    t.status || ""
+  ]);
+
+  if (type === "pdf") {
+    import("jspdf").then(jsPDFModule => {
+      import("jspdf-autotable").then(autoTableModule => {
+        const jsPDF = jsPDFModule.default;
+        const doc = new jsPDF();
+        doc.text("Transaction Statement", 14, 14);
+        autoTableModule.default(doc, {
+          head: [["Date", "Payee Name", "Amount", "Credit", "Status"]],
+          body: rows,
+          startY: 20
+        });
+        doc.save("statement.pdf");
+      });
+    });
+  } else {
+    // CSV logic
+    let content = "Date,Payee Name,Amount,Credit,Status\n";
+    rows.forEach(row => {
+      content += row.join(",") + "\n";
+    });
+    const blob = new Blob([content], { type: "text/csv" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "statement.csv";
+    link.click();
+  }
+};
