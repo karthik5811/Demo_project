@@ -1,101 +1,74 @@
-package com.scb.Payment.Initiation.entity;
-
-import jakarta.persistence.*;
-
-@Entity
-@Table(name ="company_accounts")
-public class CompanyAccounts {
-
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-    private String accountNo;
-    private String ifsc;
-    private String bank;
-    private String branch;
-    private String currency;
-    private String country;
-
-    private double balance;
-
-    protected CompanyAccounts()
-    {
-
-    }
-
-    public CompanyAccounts(Long id, String accountNo, String ifsc, String bank, String branch, String currency, String country, double balance) {
-        this.id = id;
-        this.accountNo = accountNo;
-        this.ifsc = ifsc;
-        this.bank = bank;
-        this.branch = branch;
-        this.currency = currency;
-        this.country = country;
-        this.balance = balance;
-    }
-
-    public double getBalance() {
-        return balance;
-    }
-
-    public void setBalance(Integer balance) {
-        this.balance = balance;
-    }
-
-
-    public Long getId() {
-        return id;
-    }
-
-    public String getAccountNo() {
-        return accountNo;
-    }
-
-    public String getIfsc() {
-        return ifsc;
-    }
-
-    public String getBank() {
-        return bank;
-    }
-
-    public String getBranch() {
-        return branch;
-    }
-
-    public String getCurrency() {
-        return currency;
-    }
-
-    public String getCountry() {
-        return country;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public void setAccountNo(String accountNo) {
-        this.accountNo = accountNo;
-    }
-
-    public void setIfsc(String ifsc) {
-        this.ifsc = ifsc;
-    }
-
-    public void setBank(String bank) {
-        this.bank = bank;
-    }
-
-    public void setBranch(String branch) {
-        this.branch = branch;
-    }
-
-    public void setCurrency(String currency) {
-        this.currency = currency;
-    }
-
-    public void setCountry(String country) {
-        this.country = country;
-    }
+function AccountTable({
+  filteredAccounts,
+  exchangeRates,
+  currency,
+  setCurrency,
+  setSelectedAccount,
+  onAddAccountClick
+}) {
+  function maskAccountNumber(number) {
+    if (!number) return "";
+    // show only last 4 digits
+    return "XXXX XXXX " + number.slice(-4);
+  }
+  return (
+    <div className="account-overview">
+      <h2>Account Position</h2>
+      <button onClick={onAddAccountClick}>+ Add Bank Account</button>
+      <table>
+        <thead>
+          <tr>
+            <th>Account Name</th>
+            <th>Account No.</th>
+            <th>Type</th>
+            <th>Currency</th>
+            <th>Balance</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredAccounts.map((acc, index) => (
+            <tr key={index}>
+              <td>{acc.bank || acc.name || "-"}</td>
+              <td>{maskAccountNumber(acc.accountNo || acc.number)}</td>
+              <td>{acc.branch || acc.type || "-"}</td>
+              <td>
+                <select
+                  value={currency[acc.accountNo || acc.number] || acc.currency}
+                  onChange={(e) =>
+                    setCurrency({ ...currency, [acc.accountNo || acc.number]: e.target.value })
+                  }
+                >
+                  {Object.keys(exchangeRates).map((cur) => (
+                    <option key={cur}>{cur}</option>
+                  ))}
+                </select>
+              </td>
+              <td>
+                {exchangeRates[currency[acc.accountNo || acc.number] || acc.currency].symbol}
+                {(
+                  acc.balance *
+                  exchangeRates[currency[acc.accountNo || acc.number] || acc.currency].rate
+                ).toLocaleString()}
+              </td>
+              <td
+                style={{
+                  color: acc.status === "Active" ? "green" : "red",
+                  fontWeight: "bold"
+                }}
+              >
+                {acc.status || "Active"}
+              </td>
+              <td>
+                <button onClick={() => setSelectedAccount(acc)}>
+                  View Transactions
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
 }
