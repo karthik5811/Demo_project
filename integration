@@ -1,19 +1,20 @@
-import { useEffect, useState } from "react";
-import axios from "axios";
+import useAccounts from "../hooks/useAccounts";
+import AccountTable from "./AccountTable";
 
-// Fetches company accounts from backend
-export default function useAccounts() {
-  const [accounts, setAccounts] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+// In your parent component (e.g., AppContent.js or wherever you render AccountTable):
+const { accounts, loading, error } = useAccounts();
 
-  useEffect(() => {
-    setLoading(true);
-    axios.get("/api/accounts")
-      .then(res => setAccounts(res.data))
-      .catch(err => setError(err.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  return { accounts, loading, error };
-}
+return (
+  <>
+    {loading && <p>Loading accounts...</p>}
+    {error && <p style={{ color: "red" }}>{error}</p>}
+    <AccountTable
+      filteredAccounts={accounts}
+      exchangeRates={exchangeRates}
+      currency={currency}
+      setCurrency={setCurrency}
+      setSelectedAccount={setSelectedAccount}
+      onAddAccountClick={onAddAccountClick}
+    />
+  </>
+);
